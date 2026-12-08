@@ -1,0 +1,3 @@
+pipeline_out/*
+salmon_index/*
+Homo_sapiens.GRCh37.87.gtf.gz
