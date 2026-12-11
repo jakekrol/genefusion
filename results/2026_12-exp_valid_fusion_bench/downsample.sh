@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-SEED=1
-CPU=30
+SEEDS=(1 2 3 4 5 6 7 8 9 10)
+PROCESSES=4
 DIR_DATA="../../data/2026_06-cancer_cell_line-fastq"
 # GENOME_LIB_DIR="/data/jake/FusionAnnotator/genome_lib_dir"
 
@@ -13,14 +13,16 @@ for cell_line in ${cell_lines[@]}; do
     fq1="${DIR_DATA}/${cell_line}_1.fastq.gz"
     fq2="${DIR_DATA}/${cell_line}_2.fastq.gz"
     # all reads
-    gunzip -c $fq1 > "${cell_line}/1.0_1.fastq"
-    gunzip -c $fq2 > "${cell_line}/1.0_2.fastq"
+    cp $fq1 "${cell_line}/f_1.0-seed_0-r_1.fastq.gz"
+    cp $fq2 "${cell_line}/f_1.0-seed_0-r_2.fastq.gz"
     # downsampled reads
     for fraction in ${fractions[@]}; do
-        down_fq1="${cell_line}/${fraction}_1.fastq"
-        down_fq2="${cell_line}/${fraction}_2.fastq"
-        seqtk sample -s${SEED} $fq1 ${fraction} > $down_fq1
-        seqtk sample -s${SEED} $fq2 ${fraction} > $down_fq2
+        for seed in ${SEEDS[@]}; do
+            down_fq1="${cell_line}/f_${fraction}-seed_${seed}-r_1.fastq.gz"
+            down_fq2="${cell_line}/f_${fraction}-seed_${seed}-r_2.fastq.gz"
+            seqtk sample -s${seed} $fq1 ${fraction} | pigz -p ${PROCESSES} > $down_fq1
+            seqtk sample -s${seed} $fq2 ${fraction} | pigz -p ${PROCESSES} > $down_fq2
+        done
     done
 done
 

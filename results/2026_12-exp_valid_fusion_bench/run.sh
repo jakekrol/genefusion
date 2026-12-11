@@ -10,3 +10,6 @@
 ./get_starfusion_recall.py
 
 ./plot_starfusion_perf.py
+
+# conda activate polymerization
+./chimeric2bedpe.py
