@@ -35,3 +35,10 @@ done
 
 # conda activate polymerization
 ./run_g2f.py
+
+# conda activate polymerization
+./get_sample_fusions.py
+
+./get_poly_recall.py
+
+./compare_recall-starfusion_poly.py
