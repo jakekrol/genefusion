@@ -21,10 +21,15 @@ def main():
 			fusions_ignore.add(line.strip())
 	mask = ~df_eval['fusion'].isin(fusions_ignore)
 	df_eval = df_eval[mask].reset_index(drop=True)
+	df_eval['fusion_key'] = df_eval['fusion'].apply(lambda x: ''.join(sorted(x)))
 	files = os.listdir(args.sample_fusions)
 	data = []
 	for f in tqdm(files, total=len(files)):
-		cell_line = (f.split('-')[0].split('_')[1]).upper()
+		try:
+			cell_line = (f.split('-')[0].split('_')[1]).upper()
+		except IndexError as e:
+			print(e)
+			continue
 		# try:
 		# 	cell_line = (f.split('-')[0].split('_')[1]).upper()
 		# except IndexError as e:
@@ -36,11 +41,12 @@ def main():
 		df = pd.read_csv(f, sep="\t", header=None)
 		df.columns=['gene_left', 'gene_right', 'reads']
 		df['fusion'] = df['gene_left'] + '--' + df['gene_right']
+		df['fusion_key'] = df['fusion'].apply(lambda x: ''.join(sorted(x)))
 		mask = df_eval['cell_line'] == cell_line
 		df_tmp = df_eval[mask]
-		df_merge = pd.merge(df_tmp, df, how='left', on = 'fusion')
+		df_merge = pd.merge(df_tmp, df, how='left', on = 'fusion_key')
 		df_merge['reads'] = df_merge['reads'].fillna(0)
-		fusions_recalled = list(df_merge[df_merge['reads']>0]['fusion'])
+		fusions_recalled = list(df_merge[df_merge['reads']>0]['fusion_x'])
 		m = df_eval[df_eval['cell_line']==cell_line]['fusion'].nunique()
 		recall = len(fusions_recalled) / m
 		data.append(

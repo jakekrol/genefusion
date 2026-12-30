@@ -115,8 +115,8 @@ def main():
         n_val = counts[cell_line.upper()]
         n_other=df_group['n_other_fusions']
 
-        ax.bar(x-width/2,recall,width,color='black',label='Recall')
-        ax_twin.bar(x+width/2,n_other,width,color='gray',label='Other fusions')
+        ax.bar(x-width/2,recall,width,color='black',label='Recall (seed=0)')
+        ax_twin.bar(x+width/2,n_other,width,color='gray',label='Other fusions (seed=0)')
 
         ax.set_title(f"{cell_line.upper()} (n={n_val})",loc='left')
         ax.set_xticks(FRACTIONS)

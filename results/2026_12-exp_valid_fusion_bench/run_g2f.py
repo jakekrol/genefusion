@@ -10,10 +10,14 @@ from polymerization.polymerization import *
 import time
 
 SHARDFILE="shardfile.tsv"
-BED="../2026_09-living_bed/grch37.genes.sort.bed"
-DIR_OUT="g2f_out"
-DIR_AGG="g2f_agg"
-DIR_LOG="g2f_log"
+# BED="../2026_09-living_bed/grch37.genes.sort.bed"
+BED="../2026_09-living_bed/ctat-grch37-genes.bed"
+# DIR_OUT="g2f_out"
+# DIR_AGG="g2f_agg"
+# DIR_LOG="g2f_log"
+DIR_OUT="g2f_out_ctat"
+DIR_AGG="g2f_agg_ctat"
+DIR_LOG="g2f_log_ctat"
 
 MAX_WORKERS=30
 

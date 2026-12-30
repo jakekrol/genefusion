@@ -71,7 +71,7 @@ def main():
             df_star_group['recall'],
             width,
             color='black',
-            label='STAR-Fusion'
+            label='STAR-Fusion (median)'
         )
 
         for j,n_replicates in enumerate(N_REPLICATES):
