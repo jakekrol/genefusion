@@ -11,13 +11,18 @@ from multiprocessing import Pool
 from collections import defaultdict
 
 parser=argparse.ArgumentParser()
-parser.add_argument("--outdir",default="pipeline_out",help="Pipeline out")
+# parser.add_argument("--outdir",default="pipeline_out",help="Pipeline out")
+parser.add_argument("--outdir",default="pipeline_out_ctat",help="Pipeline out")
 parser.add_argument("--dir_fastq", default="../2026_07-1kg-rna/output")
 parser.add_argument("--fastq_suffix", default=".fastq.gz")
-parser.add_argument("--salmon_index",default="salmon_index",help="Salmon transcriptome index")
-parser.add_argument("--transcript2gene", default="gencode.v19.transcript2gene.csv")
-parser.add_argument("--logfile",default="pipeline.log")
-parser.add_argument("--output",default="pipeline-results.tsv")
+# parser.add_argument("--salmon_index",default="salmon_index",help="Salmon transcriptome index")
+parser.add_argument("--salmon_index",default="salmon_index_ctat",help="Salmon transcriptome index")
+# parser.add_argument("--transcript2gene", default="gencode.v19.transcript2gene.csv")
+parser.add_argument("--transcript2gene", default="../2026_12-pyxtimport_gene_map-ctat/tx2gene.ctat.csv")
+# parser.add_argument("--logfile",default="pipeline.log")
+parser.add_argument("--logfile",default="pipeline.ctat.log")
+# parser.add_argument("--output",default="pipeline-results.tsv")
+parser.add_argument("--output",default="pipeline-results.ctat.tsv")
 parser.add_argument("--cpus_parallel",type=int,default=5)
 parser.add_argument("--cpus_per_run",type=int,default=4)
 parser.add_argument("--cache",action="store_true")
@@ -39,6 +44,17 @@ def salmon_quant(fastq1,fastq2,outdir,threads):
         "--threads",str(threads),
         "--output",outdir
     ])
+
+def clean_salmon(path,out):
+    df = pd.read_csv(path,sep='\t')
+    df['Name'] = df['Name'].str.replace(r'_\d+$', '', regex=True)
+    df = df.groupby('Name', as_index=False).agg({
+        'Length': 'first',
+        'EffectiveLength': 'first',
+        'TPM': 'sum',
+        'NumReads': 'sum'
+    })
+    df.to_csv(out,sep='\t',index=False)
 
 def pytximport_run(
     file_paths, transcript_gene_map, output_path,
@@ -85,18 +101,22 @@ def process_sample(row):
     if not os.path.exists(salmon_out_quant):
         print(f"# salmon_out/quant.sf not found: {sample}")
         return sample,errno
-
+    # clean
+    salmon_out_quant_cln=salmon_out_quant.replace('quant.sf', 'quant.cln.sf')
+    clean_salmon(
+        salmon_out_quant,
+        salmon_out_quant_cln
+    )
     # transcript 2 gene expression
     errno=2
     if not (args.cache and os.path.exists()):
         result=pytximport_run(
-            salmon_out_quant, args.transcript2gene, pytximport_out
+            salmon_out_quant_cln, args.transcript2gene, pytximport_out
         )
         if result != 0:
             print(f"# pytximport run failed: {sample}")
             return sample,errno
 
-    # cleanup
     return sample,0
 
 
